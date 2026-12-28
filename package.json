@@ -1,0 +1,20 @@
+{
+  "name": "jarvis",
+  "version": "0.1.0",
+  "description": "A private assistant that reads your inbox (read-only), keeps your tasks and writes to you on Telegram.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/main.ts",
+    "setup": "node --disable-warning=ExperimentalWarning src/setup.ts",
+    "demo": "node --disable-warning=ExperimentalWarning demo/demo.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.8.3"
+  }
+}

@@ -1,0 +1,47 @@
+# No ports and no shared network: Jarvis only makes outgoing calls.
+name: jarvis
+
+x-common: &common
+  build: .
+  image: jarvis
+  init: true
+  read_only: true
+  user: "1000:1000"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 192m
+
+services:
+  jarvis:
+    <<: *common
+    container_name: jarvis
+    restart: unless-stopped
+    environment:
+      OWNER_NAME: ${OWNER_NAME:?Copy .env.example to .env and fill it in}
+      OWNER_ABOUT: ${OWNER_ABOUT:-}
+      TIME_ZONE: ${TIME_ZONE:-Europe/Bucharest}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      OPENAI_HEARING_MODEL: ${OPENAI_HEARING_MODEL:-gpt-4o-mini-transcribe}
+      TOKENS_PER_DAY: ${TOKENS_PER_DAY:-300000}
+    volumes:
+      - ./secrets:/app/secrets:ro
+      - ./data:/app/data
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }
+
+  # docker compose run --rm setup
+  setup:
+    <<: *common
+    profiles: [setup]
+    command: ["node", "--disable-warning=ExperimentalWarning", "src/setup.ts"]
+    volumes:
+      - ./secrets:/app/secrets
+
+  # Only the Google permission: docker compose run --rm google
+  google:
+    <<: *common
+    profiles: [setup]
+    command: ["node", "--disable-warning=ExperimentalWarning", "src/setup.ts", "google"]
+    volumes:
+      - ./secrets:/app/secrets
